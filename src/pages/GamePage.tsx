@@ -4,9 +4,10 @@ import CandleChart from '../components/Chart/CandleChart';
 import ActionButtons from '../components/Game/ActionButtons';
 import FeedbackPanel from '../components/Game/FeedbackPanel';
 import Header from '../components/UI/Header';
+import StatsBar from '../components/UI/StatsBar';
 import NewsTicker from '../components/UI/NewsTicker';
 
-const REVEAL_INTERVAL_MS = 200;
+const REVEAL_INTERVAL_MS = 180;
 
 export default function GamePage() {
   const {
@@ -27,6 +28,7 @@ export default function GamePage() {
     nextRound,
     getVisibleCandles,
   } = useGameStore();
+  const correctDecisions = useGameStore(s => s.correctDecisions);
 
   const revealTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -34,7 +36,6 @@ export default function GamePage() {
     initGame();
   }, []);
 
-  // Auto-reveal future candles one at a time
   useEffect(() => {
     if (phase !== 'revealing') {
       if (revealTimerRef.current) {
@@ -66,7 +67,7 @@ export default function GamePage() {
   if (!currentDay) {
     return (
       <div className="h-screen bg-tv-bg flex items-center justify-center">
-        <span className="text-tv-muted animate-pulse">Loading charts...</span>
+        <span className="text-tv-muted animate-pulse text-sm">Loading charts...</span>
       </div>
     );
   }
@@ -81,31 +82,29 @@ export default function GamePage() {
         streak={currentStreak}
       />
 
-      {/* Chart area */}
+      <StatsBar
+        totalRounds={roundsPlayed}
+        correctDecisions={correctDecisions}
+        totalScore={totalScore}
+        streak={currentStreak}
+        accountBalance={accountBalance}
+      />
+
+      {/* Chart — takes all remaining space above the action panel */}
       <div className="flex-1 min-h-0 relative">
         <CandleChart
           candles={visibleCandles}
           decisionTime={decisionTime}
           phase={phase}
         />
-
-        {/* Revealing overlay */}
-        {phase === 'revealing' && (
-          <div className="absolute inset-0 pointer-events-none flex items-end justify-center pb-8">
-            <div className="bg-tv-panel/90 backdrop-blur-sm border border-tv-border rounded-lg px-4 py-2 flex items-center gap-2">
-              <div className="w-2 h-2 bg-[#4dd0c4] rounded-full animate-pulse" />
-              <span className="text-[#4dd0c4] text-sm font-medium">Revealing next 10 candles...</span>
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* Action area */}
-      <div className="shrink-0 border-t border-tv-border bg-tv-bg px-4 py-3 space-y-3">
+      {/* Action panel — fixed height, scrollable on tiny screens */}
+      <div className="shrink-0 border-t border-tv-border bg-tv-bg px-3 sm:px-4 py-3 space-y-2 overflow-y-auto max-h-[45vh]">
         {phase === 'choosing' && (
           <div className="animate-fadeIn space-y-2">
-            <p className="text-center text-tv-muted text-xs uppercase tracking-widest">
-              What happens in the next 10 candles?
+            <p className="text-center text-tv-muted text-[10px] uppercase tracking-widest">
+              What happens over the next 10 candles?
             </p>
             <ActionButtons onDecision={makeDecision} />
           </div>

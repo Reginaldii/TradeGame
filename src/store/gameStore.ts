@@ -24,6 +24,7 @@ interface GameStore {
   level: number;
   accountBalance: number;
   roundsPlayed: number;
+  correctDecisions: number;
   currentStreak: number;
   bestStreak: number;
   totalScore: number;
@@ -54,6 +55,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   level: 1,
   accountBalance: 10000,
   roundsPlayed: 0,
+  correctDecisions: 0,
   currentStreak: 0,
   bestStreak: 0,
   totalScore: 0,
@@ -112,14 +114,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     const result = scoreRound(decision, currentDay.candles, decisionIndex);
 
-    const { xp, currentStreak, bestStreak, totalScore, accountBalance } = get();
+    const { xp, currentStreak, bestStreak, totalScore, accountBalance, correctDecisions } = get();
     const newXP = xp + result.xpGained;
     const newLevel = getLevelFromXP(newXP);
     const newStreak = result.correct ? currentStreak + 1 : 0;
     const newBestStreak = Math.max(bestStreak, newStreak);
 
-    // Account balance change (simplified: 1% of balance per 1% price move)
-    const balanceChange = accountBalance * (result.priceChangePct / 100) * (decision === 'sell' ? -1 : decision === 'buy' ? 1 : 0);
+    // Account balance: 10% of account at risk per trade, gains/loses on outcome
+    const riskAmount = accountBalance * 0.1;
+    const balanceChange = decision === 'wait' ? 0
+      : riskAmount * (result.priceChangePct / 100) * 10 * (decision === 'sell' ? -1 : 1);
     const newBalance = Math.max(100, accountBalance + balanceChange);
 
     set({
@@ -130,6 +134,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       level: newLevel,
       currentStreak: newStreak,
       bestStreak: newBestStreak,
+      correctDecisions: correctDecisions + (result.correct ? 1 : 0),
       totalScore: totalScore + result.score,
       lastRoundScore: result.score,
       accountBalance: parseFloat(newBalance.toFixed(2)),

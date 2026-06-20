@@ -19,22 +19,22 @@ interface Props {
 
 const CHART_OPTS = {
   layout: {
-    background: { type: ColorType.Solid, color: '#131722' },
-    textColor: '#787b86',
-    fontFamily: 'Inter, system-ui, sans-serif',
-    fontSize: 11,
+    background: { type: ColorType.Solid, color: '#09090f' },
+    textColor: '#4b5563',
+    fontFamily: 'JetBrains Mono, monospace',
+    fontSize: 10,
   },
   grid: {
-    vertLines: { color: '#1c2133' },
-    horzLines: { color: '#1c2133' },
+    vertLines: { color: '#0f0f1a' },
+    horzLines: { color: '#0f0f1a' },
   },
   crosshair: { mode: CrosshairMode.Normal },
   rightPriceScale: {
-    borderColor: '#2b3556',
+    borderColor: '#1e1e3a',
     scaleMargins: { top: 0.08, bottom: 0.28 },
   },
   timeScale: {
-    borderColor: '#2b3556',
+    borderColor: '#1e1e3a',
     timeVisible: true,
     secondsVisible: false,
     fixLeftEdge: true,
@@ -50,21 +50,21 @@ const CHART_OPTS = {
 };
 
 const CANDLE_OPTS = {
-  upColor: '#26a69a',
-  downColor: '#ef5350',
-  borderUpColor: '#26a69a',
-  borderDownColor: '#ef5350',
-  wickUpColor: '#26a69a',
-  wickDownColor: '#ef5350',
+  upColor: '#00ff88',
+  downColor: '#ff3355',
+  borderUpColor: '#00ff88',
+  borderDownColor: '#ff3355',
+  wickUpColor: '#00cc6a',
+  wickDownColor: '#cc2944',
 };
 
 const FUTURE_CANDLE_OPTS = {
-  upColor: '#4dd0c4',
-  downColor: '#f87171',
-  borderUpColor: '#4dd0c4',
-  borderDownColor: '#f87171',
-  wickUpColor: '#4dd0c4',
-  wickDownColor: '#f87171',
+  upColor: '#00ffaa',
+  downColor: '#ff6688',
+  borderUpColor: '#00ffaa',
+  borderDownColor: '#ff6688',
+  wickUpColor: '#00ffaa',
+  wickDownColor: '#ff6688',
 };
 
 function toChartCandle(c: Candle): CandlestickData {
@@ -73,11 +73,11 @@ function toChartCandle(c: Candle): CandlestickData {
 
 function toVolumeBar(c: Candle, isFuture = false): HistogramData {
   const bullish = c.close >= c.open;
-  const alpha = isFuture ? '60' : 'aa';
+  const alpha = isFuture ? '44' : '66';
   return {
     time: c.time as UTCTimestamp,
     value: c.volume,
-    color: bullish ? `#26a69a${alpha}` : `#ef5350${alpha}`,
+    color: bullish ? `#00ff88${alpha}` : `#ff3355${alpha}`,
   };
 }
 
@@ -174,21 +174,21 @@ export default function CandleChart({ candles, decisionTime, phase }: Props) {
       <div ref={containerRef} className="w-full h-full" />
 
       {/* Top-left badge */}
-      <div className="absolute top-3 left-3 bg-tv-panel/80 backdrop-blur-sm border border-tv-border rounded px-2 py-1 flex items-center gap-2">
-        <span className="text-tv-muted text-xs font-mono">SPY · 5M</span>
+      <div className="absolute top-3 left-3 bg-arcade-panel/80 backdrop-blur-sm border border-arcade-border rounded px-2 py-1 flex items-center gap-2">
+        <span className="text-arcade-muted text-[10px] font-mono tracking-widest">SPY · 5M</span>
         {phase === 'choosing' && (
-          <span className="text-tv-wait text-xs font-semibold animate-pulse">● LIVE</span>
+          <span className="text-arcade-buy text-[10px] font-bold animate-glowPulse glow-buy">● LIVE</span>
         )}
         {phase !== 'choosing' && (
           <>
-            <span className="text-tv-border">|</span>
+            <span className="text-arcade-border">|</span>
             <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-tv-buy inline-block" />
-              <span className="text-[10px] text-tv-muted">History</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-arcade-buy inline-block" />
+              <span className="text-[9px] text-arcade-muted">HISTORY</span>
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4dd0c4] inline-block" />
-              <span className="text-[10px] text-tv-muted">Revealed</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00ffaa] inline-block" />
+              <span className="text-[9px] text-arcade-muted">REVEALED</span>
             </span>
           </>
         )}
@@ -196,9 +196,9 @@ export default function CandleChart({ candles, decisionTime, phase }: Props) {
 
       {phase === 'revealing' && (
         <div className="absolute inset-0 pointer-events-none flex items-end justify-center pb-4">
-          <div className="bg-tv-panel/90 backdrop-blur-sm border border-tv-border rounded-lg px-4 py-2 flex items-center gap-2">
-            <div className="w-2 h-2 bg-[#4dd0c4] rounded-full animate-pulse" />
-            <span className="text-[#4dd0c4] text-sm font-medium">Revealing next 10 candles...</span>
+          <div className="bg-arcade-panel/90 backdrop-blur-sm border border-arcade-border rounded-lg px-4 py-2 flex items-center gap-2">
+            <div className="w-2 h-2 bg-arcade-xp rounded-full animate-pulse" style={{ boxShadow: '0 0 8px rgba(56,189,248,0.8)' }} />
+            <span className="text-arcade-xp text-sm font-mono tracking-wider">REVEALING...</span>
           </div>
         </div>
       )}

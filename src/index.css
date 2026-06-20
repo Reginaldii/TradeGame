@@ -8,12 +8,10 @@
   padding: 0;
 }
 
-html,
-body,
-#root {
+html, body, #root {
   height: 100%;
   overflow: hidden;
-  background: #131722;
+  background: #09090f;
 }
 
 body {
@@ -22,35 +20,62 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Smooth ticker animation */
 @keyframes ticker {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0%   { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
 }
 
 .animate-ticker {
   animation: ticker 60s linear infinite;
 }
 
-/* Prevent text selection during gameplay */
-.select-none {
-  user-select: none;
-  -webkit-user-select: none;
-}
+/* Neon glow utilities */
+.glow-buy  { text-shadow: 0 0 12px rgba(0, 255, 136, 0.8); }
+.glow-sell { text-shadow: 0 0 12px rgba(255, 51, 85, 0.8); }
+.glow-wait { text-shadow: 0 0 12px rgba(251, 191, 36, 0.8); }
+.glow-xp   { text-shadow: 0 0 12px rgba(56, 189, 248, 0.8); }
+.glow-gold { text-shadow: 0 0 16px rgba(255, 215, 0, 1); }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+/* Button glow borders */
+.btn-buy {
+  border: 2px solid #00ff88;
+  color: #00ff88;
+  background: rgba(0, 255, 136, 0.08);
+  transition: all 0.15s;
 }
-::-webkit-scrollbar-track {
-  background: #131722;
+.btn-buy:hover {
+  background: rgba(0, 255, 136, 0.2);
+  box-shadow: 0 0 24px rgba(0, 255, 136, 0.5), inset 0 0 12px rgba(0, 255, 136, 0.1);
+  transform: translateY(-2px) scale(1.02);
 }
-::-webkit-scrollbar-thumb {
-  background: #2b3556;
-  border-radius: 2px;
+.btn-buy:active { transform: scale(0.97); }
+
+.btn-sell {
+  border: 2px solid #ff3355;
+  color: #ff3355;
+  background: rgba(255, 51, 85, 0.08);
+  transition: all 0.15s;
 }
+.btn-sell:hover {
+  background: rgba(255, 51, 85, 0.2);
+  box-shadow: 0 0 24px rgba(255, 51, 85, 0.5), inset 0 0 12px rgba(255, 51, 85, 0.1);
+  transform: translateY(-2px) scale(1.02);
+}
+.btn-sell:active { transform: scale(0.97); }
+
+.btn-wait {
+  border: 2px solid #fbbf24;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.08);
+  transition: all 0.15s;
+}
+.btn-wait:hover {
+  background: rgba(251, 191, 36, 0.2);
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.5), inset 0 0 12px rgba(251, 191, 36, 0.1);
+  transform: translateY(-2px) scale(1.02);
+}
+.btn-wait:active { transform: scale(0.97); }
+
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: #09090f; }
+::-webkit-scrollbar-thumb { background: #1e1e3a; border-radius: 2px; }

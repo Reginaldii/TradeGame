@@ -103,8 +103,8 @@ export default function GamePage() {
       <div className="shrink-0 border-t border-tv-border bg-tv-bg px-3 sm:px-4 py-3 space-y-2 overflow-y-auto max-h-[45vh]">
         {phase === 'choosing' && (
           <div className="animate-fadeIn space-y-2">
-            <p className="text-center text-tv-muted text-[10px] uppercase tracking-widest">
-              What happens over the next 10 candles?
+            <p className="text-center text-arcade-muted text-[10px] uppercase tracking-widest font-mono">
+              next 10 candles — what happens?
             </p>
             <ActionButtons onDecision={makeDecision} />
           </div>

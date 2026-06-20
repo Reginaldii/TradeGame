@@ -7,81 +7,83 @@ interface Props {
   streak: number;
 }
 
-const DECISION_LABELS = { buy: 'BOUGHT', sell: 'SOLD SHORT', wait: 'WAITED' };
-const DECISION_COLORS = { buy: 'text-tv-buy', sell: 'text-tv-sell', wait: 'text-tv-wait' };
+const DECISION_LABELS = { buy: 'BOUGHT', sell: 'SOLD', wait: 'WAITED' };
+
+function getVerdict(result: RoundResult): { text: string; color: string; glow: string } {
+  const { decision, correct, priceChangePct, score } = result;
+
+  if (decision === 'wait' && correct) return { text: 'PATIENCE PAYS', color: 'text-arcade-wait', glow: 'glow-wait' };
+  if (decision === 'wait') return { text: 'YOU MISSED ONE', color: 'text-arcade-muted', glow: '' };
+
+  if (score >= 200) return { text: 'PERFECT!', color: 'text-arcade-gold', glow: 'glow-gold' };
+  if (score >= 100) return { text: 'NICE CALL!', color: 'text-arcade-buy', glow: 'glow-buy' };
+  if (score >= 50)  return { text: 'GOOD ENOUGH', color: 'text-arcade-buy', glow: 'glow-buy' };
+  if (score <= -100) return { text: 'OUCH!', color: 'text-arcade-sell', glow: 'glow-sell' };
+  return { text: 'WRONG WAY', color: 'text-arcade-sell', glow: 'glow-sell' };
+}
 
 export default function FeedbackPanel({ result, onNext, totalScore, streak }: Props) {
-  const { decision, entryPrice, exitPrice, priceChangePct, score, xpGained, correct, feedbackMessages } = result;
-
-  const isProfit = decision === 'wait' ? correct : (decision === 'buy' ? priceChangePct > 0 : priceChangePct < 0);
-  const scoreColor = score > 0 ? 'text-tv-buy' : score < 0 ? 'text-tv-sell' : 'text-tv-wait';
-  const priceChangeColor = priceChangePct > 0 ? 'text-tv-buy' : 'text-tv-sell';
+  const { decision, entryPrice, exitPrice, priceChangePct, score, xpGained, feedbackMessages } = result;
+  const verdict = getVerdict(result);
+  const priceUp = priceChangePct > 0;
 
   return (
     <div className="animate-slideUp w-full space-y-3">
-      {/* Result summary row */}
-      <div className="flex items-center justify-between bg-tv-panel border border-tv-border rounded-lg px-4 py-3">
-        <div className="flex items-center gap-4">
-          <span className={`font-bold text-sm ${DECISION_COLORS[decision]}`}>
+
+      {/* Big verdict + score */}
+      <div className="flex items-center justify-between">
+        <div className="animate-scorePop">
+          <div className={`font-display text-4xl sm:text-5xl tracking-widest ${verdict.color} ${verdict.glow}`}>
+            {verdict.text}
+          </div>
+          <div className="text-arcade-muted text-xs font-mono mt-1">
             {DECISION_LABELS[decision]}
-          </span>
-          {decision !== 'wait' && (
-            <>
-              <span className="text-tv-muted text-sm font-mono">
-                @ ${entryPrice.toFixed(2)} → ${exitPrice.toFixed(2)}
-              </span>
-              <span className={`font-mono font-bold text-sm ${priceChangeColor}`}>
-                {priceChangePct > 0 ? '+' : ''}{priceChangePct.toFixed(3)}%
-              </span>
-            </>
-          )}
-          {decision === 'wait' && (
-            <span className="text-tv-muted text-sm font-mono">
-              Move: {priceChangePct > 0 ? '+' : ''}{priceChangePct.toFixed(3)}%
-            </span>
-          )}
+            {decision !== 'wait' && (
+              <> @ ${entryPrice.toFixed(2)} → ${exitPrice.toFixed(2)} &nbsp;
+                <span className={priceUp ? 'text-arcade-buy' : 'text-arcade-sell'}>
+                  {priceUp ? '+' : ''}{priceChangePct.toFixed(3)}%
+                </span>
+              </>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          {streak > 1 && (
-            <span className="text-tv-gold text-sm font-bold">
-              {streak}x STREAK
-            </span>
-          )}
-          <span className={`font-bold text-lg font-mono ${scoreColor}`}>
-            {score > 0 ? '+' : ''}{score} pts
-          </span>
-          {xpGained > 0 && (
-            <span className="text-tv-xp text-sm font-bold">+{xpGained} XP</span>
-          )}
+        <div className="text-right animate-scorePop" style={{ animationDelay: '0.05s' }}>
+          <div className={`font-display text-4xl tracking-widest ${score >= 0 ? 'text-arcade-buy glow-buy' : 'text-arcade-sell glow-sell'}`}>
+            {score > 0 ? '+' : ''}{score}
+          </div>
+          <div className="text-xs text-arcade-muted font-mono">
+            {xpGained > 0 && <span className="text-arcade-xp glow-xp">+{xpGained} XP &nbsp;</span>}
+            {streak > 1 && <span className="text-arcade-gold glow-gold">{streak}× STREAK</span>}
+          </div>
         </div>
       </div>
 
-      {/* AI Coach feedback */}
-      <div className="bg-tv-panel/60 border border-tv-border rounded-lg px-4 py-3 space-y-2">
-        <div className="text-xs text-tv-muted uppercase tracking-wider font-semibold mb-2">
-          AI Coach
+      {/* AI coach */}
+      <div className="bg-arcade-card border border-arcade-border rounded-xl px-4 py-3 space-y-1.5 animate-fadeIn">
+        <div className="text-[10px] text-arcade-muted uppercase tracking-widest font-semibold mb-2 flex items-center gap-1.5">
+          <span>🧠</span> AI Coach
         </div>
         {feedbackMessages.map((msg, i) => (
-          <div key={i} className="flex gap-2 text-sm text-tv-text leading-relaxed">
-            <span className="text-tv-muted shrink-0 mt-0.5">→</span>
+          <div key={i} className="flex gap-2 text-sm text-arcade-text/90 leading-relaxed">
+            <span className="text-arcade-xp shrink-0 mt-0.5 text-xs">→</span>
             <span>{msg}</span>
           </div>
         ))}
       </div>
 
-      {/* Next round button */}
+      {/* Footer row */}
       <div className="flex items-center justify-between">
-        <span className="text-tv-muted text-sm">
-          Total: <span className="text-tv-text font-mono font-semibold">{totalScore > 0 ? '+' : ''}{totalScore} pts</span>
+        <span className="text-arcade-muted text-xs font-mono">
+          TOTAL &nbsp;<span className="text-arcade-text font-bold">{totalScore > 0 ? '+' : ''}{totalScore}</span>
         </span>
         <button
           onClick={onNext}
-          className="px-8 py-3 bg-tv-xp text-white font-bold rounded-lg
-            hover:bg-blue-500 hover:scale-105 transition-all duration-150
-            active:scale-95 shadow-lg shadow-tv-xp/20"
+          className="px-8 py-2.5 font-display text-xl tracking-widest text-arcade-bg
+            bg-arcade-xp rounded-lg hover:scale-105 hover:shadow-xp
+            active:scale-95 transition-all duration-150 shadow-lg shadow-arcade-xp/20"
         >
-          Next Round →
+          NEXT →
         </button>
       </div>
     </div>
